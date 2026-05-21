@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zenlab - Virtual & Experimental Labs</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Three.js for 3D -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Google Fonts -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=300;400;600;700;800&family=Playfair+Display:ital,wght=0,600;1,400&family=Fredoka:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0f172a;
+            color: #f1f5f9;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .home-bg {
+            background: 
+                linear-gradient(rgba(15, 23, 42, 0.85), rgba(15, 23, 42, 0.95)),
+                url('https://images.unsplash.com/photo-1532094349884-543bc11b234d?q=80&w=2070&auto=format&fit=crop') center/cover no-repeat;
+            min-height: 100vh;
+        }
+
+        .zen-image-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            max-width: 380px;
+            min-height: 380px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 2rem;
+            border: 1px dashed rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+        }
+
+        .speech-bubble {
+            position: relative;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+        }
+        
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            left: -15px;
+            top: 50%;
+            transform: translateY(-50%);
+            border-width: 15px 15px 15px 0;
+            border-style: solid;
+            border-color: transparent rgba(255, 255, 255, 0.08) transparent transparent;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- WELCOME OVERLAY -->
+    <div id="start-overlay" class="fixed inset-0 z-50 bg-slate-950 flex flex-col items-center justify-center transition-opacity duration-500">
+        <div class="text-center max-w-2xl mx-auto px-6">
+            <h1 class="text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-emerald-400 mb-2">ZENLAB</h1>
+            <h2 class="text-2xl font-bold text-blue-300 mb-4">Zone of Experimental & Virtual Laboratories</h2>
+            <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-8 mb-8 backdrop-blur-md">
+                <p class="text-slate-300 mb-3 text-lg">Welcome to</p>
+                <h3 class="text-3xl font-bold text-white mb-2">ZenLab Science Platform</h3>
+                <p class="text-slate-400 mb-4">Interactive 3D Physics & Science Simulations for Grade 3 Students</p>
+                <div class="bg-slate-950/50 rounded-xl p-4 border border-slate-700 mb-4">
+                    <p class="text-blue-300 font-semibold mb-2">Created by: Ms. Hasna Hakubela</p>
+                    <p class="text-emerald-300 font-semibold">Islamic International School (IIS) PSM Kediri</p>
+                    <p class="text-slate-500 text-sm mt-2">🇮🇩 Indonesia</p>
+                </div>
+                <p class="text-slate-400 text-sm italic mb-4">Zen Assistant - Your Science Guide</p>
+            </div>
+            <button id="btn-start-app" class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-4 px-10 rounded-full text-xl shadow-lg shadow-blue-600/30 transition-transform active:scale-95 flex items-center gap-3 mx-auto">
+                <i class="fa-solid fa-power-off"></i> Start Exploring Labs
+            </button>
+        </div>
+    </div>
+
+    <!-- HOME SCREEN -->
+    <div id="home-screen" class="home-bg hidden flex-col items-center justify-center p-6 relative">
+        <div class="max-w-6xl w-full grid grid-cols-1 md:grid-cols-12 gap-8 items-center pt-10">
+            
+            <!-- LEFT: Zen Character -->
+            <div class="md:col-span-5 flex flex-col items-center relative z-10">
+                <div class="zen-image-container relative">
+                    <svg viewBox="0 0 200 220" class="w-full h-full max-w-[320px] drop-shadow-2xl z-10 relative">
+                        <defs>
+                            <radialGradient id="floor-shadow" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#000000" stop-opacity="0.6" />
+                                <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+                            </radialGradient>
+                            <linearGradient id="skin-3d" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#ffebe1" />
+                                <stop offset="60%" stop-color="#ffd5c2" />
+                                <stop offset="100%" stop-color="#fca5a5" />
+                            </linearGradient>
+                        </defs>
+                        <ellipse cx="100" cy="205" rx="70" ry="12" fill="url(#floor-shadow)" />
+                        <!-- Simple character body -->
+                        <circle cx="100" cy="80" r="34" fill="url(#skin-3d)" />
+                        <ellipse cx="80" cy="78" rx="6" ry="7" fill="#0f172a" />
+                        <ellipse cx="120" cy="78" rx="6" ry="7" fill="#0f172a" />
+                        <path d="M91,91 Q100,102 109,91 Z" fill="#ffffff" />
+                        <ellipse cx="100" cy="24" rx="25" ry="6" fill="#334155" />
+                        <rect x="15" y="110" width="170" height="100" fill="#f8fafc" stroke="#1d4ed8" stroke-width="2.5"/>
+                        <circle cx="50" cy="155" r="8" fill="#1e293b" />
+                        <circle cx="150" cy="155" r="8" fill="#1e293b" />
+                    </svg>
+                    <span class="absolute bottom-3 text-[11px] font-bold text-slate-400 z-20">Zen Assistant (Sains Mode)</span>
+                </div>
+            </div>
+
+            <!-- RIGHT: Menu & Zen Speech -->
+            <div class="md:col-span-7 flex flex-col gap-6 relative z-10">
+                
+                <div class="speech-bubble shadow-2xl relative">
+                    <div class="flex justify-between items-center mb-2 border-b border-slate-700/50 pb-2">
+                        <h2 class="text-2xl font-bold text-amber-300 flex items-center gap-2">
+                            <i class="fa-solid fa-user-graduate"></i> Zen Assistant
+                        </h2>
+                        <button onclick="playZenGreeting()" class="bg-blue-600 hover:bg-blue-500 active:scale-95 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 shadow-lg shadow-blue-500/20">
+                            <i class="fa-solid fa-volume-high animate-pulse"></i> Ulangi Suara
+                        </button>
+                    </div>
+                    <p id="zen-text" class="text-lg leading-relaxed text-slate-200 min-h-[80px]">
+                        Assalamualaikum, Welcome to Zenlab. Zone of Experimental and Virtual Laboratories. My name is Zen, I'm assistant of Ms. Hasna. Let's explore amazing science simulations together!
+                    </p>
+                </div>
+
+                <div class="mt-4">
+                    <h3 class="text-xl font-bold text-slate-300 mb-4 border-b border-slate-700 pb-2">Pilih Eksperimen Lab:</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        
+                        <button onclick="openLab('push-pull')" class="bg-slate-800/80 hover:bg-slate-700 border border-slate-600 rounded-xl p-4 text-left transition-all hover:-translate-y-1 hover:shadow-lg hover:border-blue-400 group">
+                            <div class="text-blue-400 mb-2 text-2xl group-hover:scale-110 transition-transform"><i class="fa-solid fa-arrows-left-right"></i></div>
+                            <h4 class="font-bold text-lg text-slate-100">Push or Pull</h4>
+                            <p class="text-xs text-slate-400 mt-1">Gaya dorong dan tarik asas.</p>
+                        </button>
+
+                        <button onclick="openLab('start-stop')" class="bg-slate-800/80 hover:bg-slate-700 border border-slate-600 rounded-xl p-4 text-left transition-all hover:-translate-y-1 hover:shadow-lg hover:emerald-400 group">
+                            <div class="text-emerald-400 mb-2 text-2xl group-hover:scale-110 transition-transform"><i class="fa-solid fa-play-pause"></i></div>
+                            <h4 class="font-bold text-lg text-slate-100">Start or Stop</h4>
+                            <p class="text-xs text-slate-400 mt-1">Hukum inersia dan pergerakan.</p>
+                        </button>
+
+                        <button onclick="openLab('force-direction')" class="bg-slate-800/80 hover:bg-slate-700 border border-slate-600 rounded-xl p-4 text-left transition-all hover:-translate-y-1 hover:shadow-lg hover:purple-400 group">
+                            <div class="text-purple-400 mb-2 text-2xl group-hover:scale-110 transition-transform"><i class="fa-solid fa-route"></i></div>
+                            <h4 class="font-bold text-lg text-slate-100">Force Change Direction</h4>
+                            <p class="text-xs text-slate-400 mt-1">Kesan gaya terhadap arah gerak.</p>
+                        </button>
+
+                        <button onclick="openLab('force-shape')" class="bg-slate-800/80 hover:bg-slate-700 border border-slate-600 rounded-xl p-4 text-left transition-all hover:-translate-y-1 hover:shadow-lg hover:pink-400 group">
+                            <div class="text-pink-400 mb-2 text-2xl group-hover:scale-110 transition-transform"><i class="fa-solid fa-shapes"></i></div>
+                            <h4 class="font-bold text-lg text-slate-100">Force Change the Shape</h4>
+                            <p class="text-xs text-slate-400 mt-1">Kesan gaya mengubah bentuk objek.</p>
+                        </button>
+
+                        <button onclick="openLab('friction')" class="bg-blue-900/50 hover:bg-blue-800 border-2 border-blue-500 rounded-xl p-4 text-left transition-all hover:-translate-y-1 shadow-lg shadow-blue-500/20 group relative overflow-hidden col-span-1 sm:col-span-2">
+                            <div class="absolute inset-0 bg-gradient-to-r from-blue-500/10 to-transparent pointer-events-none"></div>
+                            <div class="text-blue-300 mb-2 text-2xl group-hover:scale-110 transition-transform"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
+                            <h4 class="font-bold text-lg text-white">Friction & Surfaces</h4>
+                            <p class="text-xs text-blue-200 mt-1">Simulasi gaya gesek & permukaan berbeda.</p>
+                            <span class="absolute top-3 right-3 bg-blue-500 text-white text-[10px] font-black px-2 py-1 rounded-md uppercase tracking-wider">Sedia</span>
+                        </button>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LAB CONTAINER -->
+    <div id="lab-container" class="hidden min-h-screen bg-slate-900 flex flex-col">
+        
+        <!-- Universal Header -->
+        <div class="fixed top-0 left-0 w-full z-50 bg-slate-900/90 backdrop-blur-md border-b border-slate-700 p-3 flex justify-between items-center px-6">
+            <button onclick="closeLab()" class="bg-slate-700 hover:bg-slate-600 text-white px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 transition-colors">
+                <i class="fa-solid fa-arrow-left"></i> Kembali ke Zen
+            </button>
+            <div id="global-lab-title" class="font-bold text-slate-300 tracking-wider">ZENLAB</div>
+        </div>
+
+        <!-- Push & Pull Lab -->
+        <div id="view-push-pull" class="hidden flex-1 flex flex-col lg:flex-row p-4 gap-4 pt-20 overflow-hidden">
+            
+            <div class="flex-1 bg-gradient-to-b from-orange-400 to-amber-600 rounded-3xl border-4 border-white shadow-2xl flex flex-col relative overflow-hidden group min-h-[300px] lg:min-h-0">
+                <div id="push-pull-canvas" class="flex-1 relative">
+                    <div class="absolute top-4 left-4 z-10 bg-black/60 backdrop-blur-sm text-white p-3 rounded-2xl border border-white/20 text-xs flex flex-col gap-1">
+                        <span class="font-bold uppercase tracking-wider text-yellow-400">Activity Mode</span>
+                        <p id="pp-activity-type">Push & Pull Simulation</p>
+                    </div>
+
+                    <div class="absolute inset-0 flex items-end justify-center pb-20">
+                        <div class="absolute left-8 bottom-16 text-4xl md:text-5xl">👦</div>
+                        <div id="pp-object" class="absolute left-20 bottom-16 text-5xl md:text-6xl transition-all duration-300">🚗</div>
+                        <div class="absolute right-8 bottom-16 text-4xl md:text-5xl">👦</div>
+
+                        <div id="pp-arrow" class="absolute left-32 bottom-24 text-4xl text-emerald-500 hidden animate-pulse">
+                            <i class="fa-solid fa-circle-arrow-right"></i>
+                        </div>
+                    </div>
+
+                    <div class="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-r from-amber-900 to-amber-950 border-t-4 border-amber-700"></div>
+                </div>
+            </div>
+
+            <div class="w-full lg:w-96 flex flex-col gap-4 overflow-y-auto">
+                <div class="bg-white rounded-3xl p-5 border-4 border-sky-400 shadow-xl flex flex-col gap-4">
+                    <h2 class="text-lg font-bold text-sky-600">Push or Pull Simulator</h2>
+                    
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2">Choose Object:</label>
+                        <select id="pp-object-select" class="w-full bg-white border-2 border-slate-300 rounded-xl p-2 text-slate-700" onchange="updatePPObject(this.value)">
+                            <option value="soccer">⚽ Soccer Ball</option>
+                            <option value="basketball">🏀 Basketball</option>
+                            <option value="bicycle">🚲 Bicycle</option>
+                            <option value="toycar" selected>🚗 Toy Car</option>
+                        </select>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <button id="pp-btn-start" class="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white font-bold p-3 rounded-xl" onclick="ppApplyForce('start')">
+                            <i class="fa-solid fa-play"></i> PUSH
+                        </button>
+                        <button id="pp-btn-stop" class="flex-1 bg-slate-300 text-slate-500 font-bold p-3 rounded-xl cursor-not-allowed" disabled onclick="ppApplyForce('stop')">
+                            <i class="fa-solid fa-hand"></i> CATCH
+                        </button>
+                    </div>
+
+                    <div class="bg-amber-50 border-2 border-amber-300 p-4 rounded-2xl">
+                        <p id="pp-explanation" class="text-sm text-amber-900 font-medium">The toy car is still. Click PUSH to apply force!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Start & Stop Lab -->
+        <div id="view-start-stop" class="hidden flex-1 flex items-center justify-center pt-20 pb-8">
+            <div class="max-w-2xl w-full bg-slate-800 rounded-3xl border-4 border-emerald-500 shadow-2xl p-8 text-center">
+                <i class="fa-solid fa-play-pause text-6xl text-emerald-400 mb-4"></i>
+                <h2 class="text-3xl font-bold text-white mb-2">Start & Stop Forces</h2>
+                <p class="text-slate-300 mb-6">Interactive simulation coming soon! Learn how forces start and stop objects from moving.</p>
+                <button onclick="closeLab()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-6 py-3 rounded-xl">Back to Home</button>
+            </div>
+        </div>
+
+        <!-- Force Direction Lab -->
+        <div id="view-force-direction" class="hidden flex-1 flex items-center justify-center pt-20 pb-8">
+            <div class="max-w-2xl w-full bg-slate-800 rounded-3xl border-4 border-purple-500 shadow-2xl p-8 text-center">
+                <i class="fa-solid fa-route text-6xl text-purple-400 mb-4"></i>
+                <h2 class="text-3xl font-bold text-white mb-2">Force Changes Direction</h2>
+                <p class="text-slate-300 mb-6">See how applying force at different angles changes the direction of movement.</p>
+                <button onclick="closeLab()" class="bg-purple-500 hover:bg-purple-400 text-white font-bold px-6 py-3 rounded-xl">Back to Home</button>
+            </div>
+        </div>
+
+        <!-- Force Shape Lab -->
+        <div id="view-force-shape" class="hidden flex-1 flex items-center justify-center pt-20 pb-8">
+            <div class="max-w-2xl w-full bg-slate-800 rounded-3xl border-4 border-pink-500 shadow-2xl p-8 text-center">
+                <i class="fa-solid fa-shapes text-6xl text-pink-400 mb-4"></i>
+                <h2 class="text-3xl font-bold text-white mb-2">Force Changes Shape</h2>
+                <p class="text-slate-300 mb-6">Discover how forces can deform and change the shape of different materials.</p>
+                <button onclick="closeLab()" class="bg-pink-500 hover:bg-pink-400 text-white font-bold px-6 py-3 rounded-xl">Back to Home</button>
+            </div>
+        </div>
+
+        <!-- Friction Lab -->
+        <div id="view-friction" class="hidden flex-1 flex items-center justify-center pt-20 pb-8">
+            <div class="max-w-2xl w-full bg-slate-800 rounded-3xl border-4 border-blue-500 shadow-2xl p-8 text-center">
+                <i class="fa-solid fa-magnifying-glass-chart text-6xl text-blue-400 mb-4"></i>
+                <h2 class="text-3xl font-bold text-white mb-2">Friction & Surfaces</h2>
+                <p class="text-slate-300 mb-6">Explore how different surface types create different amounts of friction.</p>
+                <button onclick="closeLab()" class="bg-blue-500 hover:bg-blue-400 text-white font-bold px-6 py-3 rounded-xl">Back to Home</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- AUDIO & TEXT-TO-SPEECH -->
+    <script>
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        let isMuted = false;
+
+        async function playZenGreeting() {
+            const displayMsg = "Assalamualaikum, Welcome to Zenlab. Zone of Experimental and Virtual Laboratories. My name is Zen, I'm assistant of Ms. Hasna. Let's explore amazing science simulations together!";
+            const ttext = document.getElementById('zen-text');
+            
+            ttext.innerHTML = "";
+            let i = 0;
+            const typeWriter = setInterval(() => {
+                if (i < displayMsg.length) {
+                    ttext.innerHTML += displayMsg.charAt(i);
+                    i++;
+                } else {
+                    clearInterval(typeWriter);
+                }
+            }, 25);
+
+            try {
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                    const utterance = new SpeechSynthesisUtterance(displayMsg);
+                    const voices = window.speechSynthesis.getVoices();
+                    const englishVoice = voices.find(v => v.lang.startsWith('en'));
+                    if (englishVoice) utterance.voice = englishVoice;
+                    utterance.pitch = 1.35;
+                    utterance.rate = 0.95;
+                    window.speechSynthesis.speak(utterance);
+                }
+            } catch (error) {
+                console.error("Audio error:", error);
+            }
+        }
+
+        document.getElementById('btn-start-app').addEventListener('click', () => {
+            document.getElementById('start-overlay').classList.add('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                document.getElementById('start-overlay').classList.add('hidden');
+                document.getElementById('home-screen').classList.remove('hidden');
+                document.getElementById('home-screen').classList.add('flex');
+                playZenGreeting();
+            }, 500);
+        });
+
+        if (typeof speechSynthesis !== 'undefined' && speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = () => {};
+        }
+
+        function openLab(labId) {
+            document.getElementById('home-screen').classList.add('hidden');
+            document.getElementById('home-screen').classList.remove('flex');
+            document.getElementById('lab-container').classList.remove('hidden');
+            
+            // Hide all views
+            document.getElementById('view-push-pull').classList.add('hidden');
+            document.getElementById('view-start-stop').classList.add('hidden');
+            document.getElementById('view-force-direction').classList.add('hidden');
+            document.getElementById('view-force-shape').classList.add('hidden');
+            document.getElementById('view-friction').classList.add('hidden');
+
+            // Show selected lab
+            if (labId === 'push-pull') {
+                document.getElementById('view-push-pull').classList.remove('hidden');
+                document.getElementById('global-lab-title').innerText = "Push or Pull Simulator";
+            } else if (labId === 'start-stop') {
+                document.getElementById('view-start-stop').classList.remove('hidden');
+                document.getElementById('global-lab-title').innerText = "Start & Stop Forces";
+            } else if (labId === 'force-direction') {
+                document.getElementById('view-force-direction').classList.remove('hidden');
+                document.getElementById('global-lab-title').innerText = "Force Changes Direction";
+            } else if (labId === 'force-shape') {
+                document.getElementById('view-force-shape').classList.remove('hidden');
+                document.getElementById('global-lab-title').innerText = "Force Changes Shape";
+            } else if (labId === 'friction') {
+                document.getElementById('view-friction').classList.remove('hidden');
+                document.getElementById('global-lab-title').innerText = "Friction & Surfaces";
+            }
+        }
+
+        function closeLab() {
+            document.getElementById('lab-container').classList.add('hidden');
+            document.getElementById('home-screen').classList.remove('hidden');
+            document.getElementById('home-screen').classList.add('flex');
+        }
+
+        // Push & Pull Lab Logic
+        const ppObjects = {
+            soccer: '⚽',
+            basketball: '🏀',
+            bicycle: '🚲',
+            toycar: '🚗'
+        };
+
+        let ppState = 'still';
+        let ppCurrentObj = 'toycar';
+
+        function updatePPObject(obj) {
+            ppCurrentObj = obj;
+            document.getElementById('pp-object').innerText = ppObjects[obj];
+            ppState = 'still';
+            document.getElementById('pp-btn-start').disabled = false;
+            document.getElementById('pp-btn-stop').disabled = true;
+            document.getElementById('pp-object').style.left = '80px';
+        }
+
+        function ppApplyForce(action) {
+            if (action === 'start' && ppState === 'still') {
+                ppState = 'moving';
+                document.getElementById('pp-object').style.left = 'calc(100% - 130px)';
+                document.getElementById('pp-arrow').classList.remove('hidden');
+                setTimeout(() => document.getElementById('pp-arrow').classList.add('hidden'), 800);
+                
+                document.getElementById('pp-btn-start').disabled = true;
+                document.getElementById('pp-btn-stop').disabled = false;
+                document.getElementById('pp-explanation').innerHTML = "A <strong>force was applied!</strong> The object started moving!";
+            } else if (action === 'stop' && ppState === 'moving') {
+                ppState = 'stopped';
+                document.getElementById('pp-btn-stop').disabled = true;
+                document.getElementById('pp-explanation').innerHTML = "The force was removed! The object <strong>stopped</strong> moving!";
+            }
+        }
+    </script>
+
+</body>
+</html>

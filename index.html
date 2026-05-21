@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zenlab - Virtual & Experimental Labs</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=300;400;600;700;800&family=Playfair+Display:ital,wght=0,600;1,400&display=swap" rel="stylesheet">
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0f172a;
+            color: #f1f5f9;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        /* Home Page Styles */
+        .home-bg {
+            background: 
+                linear-gradient(rgba(15, 23, 42, 0.85), rgba(15, 23, 42, 0.95)),
+                url('https://images.unsplash.com/photo-1532094349884-543bc11b234d?q=80&w=2070&auto=format&fit=crop') center/cover no-repeat;
+            min-height: 100vh;
+        }
+
+        .zen-image-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            max-width: 380px;
+            min-height: 380px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 2rem;
+            border: 1px dashed rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+        }
+
+        .speech-bubble {
+            position: relative;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+        }
+        
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            left: -15px;
+            top: 50%;
+            transform: translateY(-50%);
+            border-width: 15px 15px 15px 0;
+            border-style: solid;
+            border-color: transparent rgba(255, 255, 255, 0.08) transparent transparent;
+        }
+
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1e293b; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+        
+        /* Loading Spinner */
+        .loader {
+            border: 4px solid rgba(255,255,255,0.1);
+            border-left-color: #3b82f6;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <!-- OVERLAY STARTUP -->
+    <div id="start-overlay" class="fixed inset-0 z-50 bg-slate-950 flex flex-col items-center justify-center transition-opacity duration-500">
+        <h1 class="text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-emerald-400 mb-6">ZENLAB</h1>
+        <p class="text-slate-400 mb-8 max-w-md text-center">Zone of Experimental and Virtual Laboratories.</p>
+        <button id="btn-start-app" class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-4 px-10 rounded-full text-xl shadow-lg shadow-blue-600/30 transition-transform active:scale-95 flex items-center gap-3">
+            <i class="fa-solid fa-power-off"></i> Masuk Lab
+        </button>
+    </div>
+
+    <!-- MAIN HOME SCREEN -->
+    <div id="home-screen" class="home-bg hidden flex-col items-center justify-center p-6 relative">
+        <div class="max-w-6xl w-full grid grid-cols-1 md:grid-cols-12 gap-8 items-center pt-10">
+            
+            <!-- Left: Zen Character -->
+            <div class="md:col-span-5 flex flex-col items-center relative z-10">
+                <div class="zen-image-container relative">
+                    <svg viewBox="0 0 200 220" class="w-full h-full max-w-[320px] drop-shadow-2xl z-10 relative" style="max-height: 380px;">
+                        <circle cx="100" cy="60" r="40" fill="#ffd1a9" />
+                        <circle cx="86" cy="52" r="5" fill="#1e293b" />
+                        <circle cx="114" cy="52" r="5" fill="#1e293b" />
+                        <path d="M90,65 Q100,75 110,65" stroke="#1e293b" stroke-width="2" fill="none" />
+                        <rect x="50" y="90" width="100" height="60" fill="#0284c7" rx="10" />
+                        <rect x="50" y="100" width="100" height="20" fill="#ef4444" />
+                        <circle cx="50" cy="140" r="8" fill="#ffd1a9" />
+                        <circle cx="150" cy="140" r="8" fill="#ffd1a9" />
+                        <rect x="45" y="150" width="110" height="50" fill="#dc2626" rx="5" />
+                    </svg>
+                    <span class="absolute bottom-3 text-[11px] font-bold text-slate-400 tracking-wider z-20">Zen Assistant (Sains Mode)</span>
+                </div>
+            </div>
+
+            <!-- Right: Menu -->
+            <div class="md:col-span-7 flex flex-col gap-6 relative z-10">
+                <div class="speech-bubble shadow-2xl relative">
+                    <div class="flex justify-between items-center mb-2 border-b border-slate-700/50 pb-2">
+                        <h2 class="text-2xl font-bold text-amber-300 flex items-center gap-2">
+                            <i class="fa-solid fa-user-graduate"></i> Zen Assistant
+                        </h2>
+                        <button onclick="playZenGreeting()" class="bg-blue-600 hover:bg-blue-500 active:scale-95 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 shadow-lg shadow-blue-500/20">
+                            <i class="fa-solid fa-volume-high animate-pulse"></i> Ulangi Suara
+                        </button>
+                    </div>
+                    <p id="zen-text" class="text-lg leading-relaxed text-slate-200 min-h-[80px]">
+                        Assalamualaikum! Selamat datang di Zenlab. Saya Zen, asisten Ms. Hasna. Mari belajar sains dengan cara yang menyenangkan!
+                    </p>
+                </div>
+
+                <!-- Menu Eksperimen -->
+                <div class="mt-4">
+                    <h3 class="text-xl font-bold text-slate-300 mb-4 border-b border-slate-700 pb-2">Pilih Eksperimen Lab:</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <button onclick="openLab('friction-meter')" class="bg-blue-900/50 hover:bg-blue-800 border-2 border-blue-500 rounded-xl p-4 text-left transition-all hover:-translate-y-1 shadow-lg shadow-blue-500/20 group relative overflow-hidden">
+                            <div class="absolute inset-0 bg-gradient-to-r from-blue-500/10 to-transparent pointer-events-none"></div>
+                            <div class="text-blue-300 mb-2 text-2xl group-hover:scale-110 transition-transform"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
+                            <h4 class="font-bold text-lg text-white">Friction Force Meter</h4>
+                            <p class="text-xs text-blue-200 mt-1">Simulasi gaya gesek statis & kinetis.</p>
+                            <span class="absolute top-3 right-3 bg-blue-500 text-white text-[10px] font-black px-2 py-1 rounded-md uppercase tracking-wider">Sedia</span>
+                        </button>
+
+                        <button onclick="openLab('force-direction')" class="bg-slate-800/80 hover:bg-slate-700 border border-slate-600 rounded-xl p-4 text-left transition-all hover:-translate-y-1 hover:shadow-lg hover:border-purple-400 group">
+                            <div class="text-purple-400 mb-2 text-2xl group-hover:scale-110 transition-transform"><i class="fa-solid fa-route"></i></div>
+                            <h4 class="font-bold text-lg text-slate-100">Force Change Direction</h4>
+                            <p class="text-xs text-slate-400 mt-1">Gaya mengubah arah gerak benda.</p>
+                        </button>
+
+                        <button onclick="openLab('force-shape')" class="bg-slate-800/80 hover:bg-slate-700 border border-slate-600 rounded-xl p-4 text-left transition-all hover:-translate-y-1 hover:shadow-lg hover:border-pink-400 group">
+                            <div class="text-pink-400 mb-2 text-2xl group-hover:scale-110 transition-transform"><i class="fa-solid fa-shapes"></i></div>
+                            <h4 class="font-bold text-lg text-slate-100">Force Change Shape</h4>
+                            <p class="text-xs text-slate-400 mt-1">Gaya mengubah bentuk benda.</p>
+                        </button>
+
+                        <button onclick="openLab('push-pull')" class="bg-slate-800/80 hover:bg-slate-700 border border-slate-600 rounded-xl p-4 text-left transition-all hover:-translate-y-1 hover:shadow-lg hover:border-amber-400 group">
+                            <div class="text-amber-400 mb-2 text-2xl group-hover:scale-110 transition-transform"><i class="fa-solid fa-arrows-left-right"></i></div>
+                            <h4 class="font-bold text-lg text-slate-100">Push or Pull</h4>
+                            <p class="text-xs text-slate-400 mt-1">Gaya dorong dan tarik.</p>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LAB CONTAINER -->
+    <div id="lab-container" class="hidden w-screen h-screen flex flex-col overflow-hidden">
+        
+        <!-- Universal Header -->
+        <div class="fixed top-0 left-0 w-full z-50 bg-slate-900/90 backdrop-blur-md border-b border-slate-700 p-3 flex justify-between items-center px-6">
+            <button onclick="closeLab()" class="bg-slate-700 hover:bg-slate-600 text-white px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 transition-colors">
+                <i class="fa-solid fa-arrow-left"></i> Kembali ke Zen
+            </button>
+            <div id="global-lab-title" class="font-bold text-slate-300 tracking-wider">ZENLAB</div>
+        </div>
+
+        <!-- Lab Content Area (will be filled by specific labs) -->
+        <div id="lab-content" class="flex-1 overflow-auto mt-16"></div>
+    </div>
+
+    <!-- FRICTION FORCE METER LAB (embedded) -->
+    <div id="lab-friction-meter-content" class="hidden w-full h-full">
+        <iframe src="forcemeter.html" style="width:100%; height:100%; border:none;" title="Friction Force Meter"></iframe>
+    </div>
+
+    <!-- FORCE DIRECTION LAB (embedded) -->
+    <div id="lab-force-direction-content" class="hidden w-full h-full">
+        <iframe src="forcechangedirection.html" style="width:100%; height:100%; border:none;" title="Force Change Direction"></iframe>
+    </div>
+
+    <!-- FORCE SHAPE LAB (embedded) -->
+    <div id="lab-force-shape-content" class="hidden w-full h-full">
+        <iframe src="forcechangeshape.html" style="width:100%; height:100%; border:none;" title="Force Change Shape"></iframe>
+    </div>
+
+    <!-- PUSH OR PULL LAB (embedded) -->
+    <div id="lab-push-pull-content" class="hidden w-full h-full">
+        <iframe src="pullpush.html" style="width:100%; height:100%; border:none;" title="Push or Pull"></iframe>
+    </div>
+
+    <script>
+        // Sound Synthesizer
+        let audioCtx = null;
+        let isMuted = false;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playNativeSpeech(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                
+                const voices = window.speechSynthesis.getVoices();
+                const englishVoice = voices.find(v => v.lang.startsWith('en'));
+                if (englishVoice) {
+                    utterance.voice = englishVoice;
+                }
+                
+                utterance.pitch = 1.35;
+                utterance.rate = 0.95;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function playZenGreeting() {
+            const displayMsg = "Assalamualaikum, Welcome to Zenlab. Zone of Experimental and Virtual Laboratories. My name is Zen, I'm assistant of Ms. Hasna. Mari belajar sains bersama-sama!";
+            const ttext = document.getElementById('zen-text');
+            
+            ttext.innerHTML = "";
+            let i = 0;
+            const typeWriter = setInterval(() => {
+                if (i < displayMsg.length) {
+                    ttext.innerHTML += displayMsg.charAt(i);
+                    i++;
+                } else {
+                    clearInterval(typeWriter);
+                }
+            }, 25);
+
+            playNativeSpeech(displayMsg);
+        }
+
+        // Navigation Functions
+        document.getElementById('btn-start-app').addEventListener('click', () => {
+            document.getElementById('start-overlay').classList.add('opacity-0');
+            setTimeout(() => {
+                document.getElementById('start-overlay').classList.add('hidden');
+                document.getElementById('home-screen').classList.remove('hidden');
+                document.getElementById('home-screen').classList.add('flex');
+                playZenGreeting();
+            }, 500);
+        });
+
+        function openLab(labId) {
+            document.getElementById('home-screen').classList.add('hidden');
+            document.getElementById('home-screen').classList.remove('flex');
+            document.getElementById('lab-container').classList.remove('hidden');
+
+            // Hide all lab contents
+            document.getElementById('lab-friction-meter-content').classList.add('hidden');
+            document.getElementById('lab-force-direction-content').classList.add('hidden');
+            document.getElementById('lab-force-shape-content').classList.add('hidden');
+            document.getElementById('lab-push-pull-content').classList.add('hidden');
+
+            // Show selected lab
+            const labContent = document.getElementById(`lab-${labId}-content`);
+            if (labContent) {
+                labContent.classList.remove('hidden');
+                document.getElementById('lab-content').innerHTML = '';
+                document.getElementById('lab-content').appendChild(labContent);
+            }
+
+            // Update title
+            const titles = {
+                'friction-meter': 'Friction Force Meter Lab',
+                'force-direction': 'Force Change Direction Lab',
+                'force-shape': 'Force Change Shape Lab',
+                'push-pull': 'Push or Pull Lab'
+            };
+            document.getElementById('global-lab-title').textContent = titles[labId] || 'ZENLAB';
+        }
+
+        function closeLab() {
+            document.getElementById('lab-container').classList.add('hidden');
+            document.getElementById('home-screen').classList.remove('hidden');
+            document.getElementById('home-screen').classList.add('flex');
+        }
+    </script>
+</body>
+</html>
